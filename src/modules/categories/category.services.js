@@ -41,13 +41,12 @@ const getCategoryById = async (req, res) => {
 const updateCategory = async (req, res) => {
     try {
         const { id } = req.params;
-        const category = await categoryModel.findById(id);
-        if (!category) {
+          const { name, description, parentCategory, isActive } = req.body;
+          const slug = slugify(name, { lower: true });
+        const updatedCategory = await categoryModel.findByIdAndUpdate(id, { name, description, parentCategory, isActive, slug }, { new: true });
+        if (!updatedCategory) {
             return res.status(404).json({ error: 'Category not found' });
         }
-        const { name, description, parentCategory, isActive } = req.body;
-        const slug = slugify(name, { lower: true });
-        const updatedCategory = await categoryModel.findByIdAndUpdate(id, { name, description, parentCategory, isActive, slug }, { new: true });
         res.status(200).json(updatedCategory);
     } catch (error) {
         res.status(500).json({ error: error.message || 'Failed to update category' });
